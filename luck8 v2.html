@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOOL LUCK8 Ma Vồ v2 🔮</title>
+<style>
+  body {
+    background: radial-gradient(circle at top, #1a002b, #000);
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    text-align: center;
+    min-height: 100vh;
+  }
+  h1 {
+    color: #bb00ff;
+    text-shadow: 0 0 20px #ff00ff, 0 0 40px #bb00ff;
+    font-size: 2.3em;
+    margin-top: 25px;
+    animation: pulse 2s infinite alternate;
+  }
+  @keyframes pulse {
+    from { text-shadow: 0 0 10px #ff00ff; }
+    to { text-shadow: 0 0 30px #bb00ff, 0 0 60px #ff00ff; }
+  }
+  .card {
+    background: rgba(40, 0, 70, 0.55);
+    border: 1px solid #8000ff;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #8000ff;
+    padding: 20px;
+    width: 360px;
+    margin: 20px auto;
+  }
+  input {
+    width: 70px;
+    padding: 8px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    text-align: center;
+    font-size: 1.1em;
+  }
+  button {
+    background: linear-gradient(90deg, #8000ff, #bb00ff);
+    border: none;
+    border-radius: 25px;
+    padding: 10px 20px;
+    color: white;
+    font-size: 1.1em;
+    cursor: pointer;
+    margin: 5px;
+    box-shadow: 0 0 15px #bb00ff;
+    transition: 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  button:hover { transform: scale(1.05); box-shadow: 0 0 25px #ff00ff; }
+  #result {
+    font-size: 2em;
+    margin-top: 15px;
+    font-weight: bold;
+    text-shadow: 0 0 30px #ff00ff;
+  }
+  .tai { color: #ff00ff; animation: glow 1.2s infinite alternate; }
+  .xiu { color: #00ffff; animation: glow2 1.2s infinite alternate; }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px #ff00ff; }
+    to { text-shadow: 0 0 30px #ff66ff, 0 0 60px #ff00ff; }
+  }
+  @keyframes glow2 {
+    from { text-shadow: 0 0 10px #00ffff; }
+    to { text-shadow: 0 0 30px #66ffff, 0 0 60px #00ffff; }
+  }
+  .radio-group {
+    margin: 10px 0;
+  }
+  label {
+    margin: 0 10px;
+    cursor: pointer;
+    font-size: 1.1em;
+  }
+  #history {
+    margin-top: 20px;
+    font-size: 0.9em;
+  }
+  .correct { color: #00ffcc; }
+  .wrong { color: #ff3366; }
+</style>
+</head>
+<body>
+<h1>🔮 TOOL LUCK8 MA VỒ v2 🔮</h1>
+
+<div class="card">
+  <div class="radio-group">
+    <strong>Phiên -2:</strong>
+    <label><input type="radio" name="prev1" value="T"> Tài</label>
+    <label><input type="radio" name="prev1" value="X"> Xỉu</label>
+  </div>
+  <div class="radio-group">
+    <strong>Phiên -1:</strong>
+    <label><input type="radio" name="prev2" value="T"> Tài</label>
+    <label><input type="radio" name="prev2" value="X"> Xỉu</label>
+  </div>
+
+  <hr style="border: 1px solid #5500aa; width:80%;">
+
+  <div>
+    <input id="dice1" type="number" placeholder="Xúc 1">
+    <input id="dice2" type="number" placeholder="Xúc 2">
+    <input id="dice3" type="number" placeholder="Xúc 3"><br>
+    <input id="lastNum" type="number" placeholder="Số cuối phiên">
+  </div>
+
+  <button onclick="predict()">Dự đoán 🔥</button>
+
+  <div id="result"></div>
+  <div id="cau"></div>
+
+  <div style="margin-top:10px;">
+    <button onclick="mark(true)">✅ Đúng</button>
+    <button onclick="mark(false)">❌ Sai</button>
+  </div>
+
+  <div style="margin-top:10px;">
+    <button onclick="resetHistory()">♻️ Reset lịch sử</button>
+  </div>
+</div>
+
+<div id="history"></div>
+
+<script>
+let history = [];
+
+function predict() {
+  const d1 = parseInt(document.getElementById('dice1').value);
+  const d2 = parseInt(document.getElementById('dice2').value);
+  const d3 = parseInt(document.getElementById('dice3').value);
+  const last = parseInt(document.getElementById('lastNum').value);
+
+  const prev1 = document.querySelector('input[name="prev1"]:checked');
+  const prev2 = document.querySelector('input[name="prev2"]:checked');
+
+  if (!prev1 || !prev2) {
+    alert("⚠️ Chọn kết quả 2 phiên gần nhất (T/X)!");
+    return;
+  }
+  if (isNaN(d1) || isNaN(d2) || isNaN(d3) || isNaN(last)) {
+    alert("⚠️ Nhập đủ 3 xúc xắc và số cuối phiên!");
+    return;
+  }
+
+  const pattern = prev1.value + "-" + prev2.value;
+  const cauType = (pattern === "T-X" || pattern === "X-T") ? "Cầu nghịch" : "Cầu thuận";
+
+  const sums = [d1 + last, d2 + last, d3 + last];
+  const parity = sums.map(s => s % 2 === 0 ? "Chẵn" : "Lẻ");
+
+  let duDoan = "";
+  if (cauType === "Cầu nghịch") {
+    // chẵn xỉu, lẻ tài
+    const taiCount = parity.filter(p => p === "Lẻ").length;
+    duDoan = taiCount >= 2 ? "TÀI" : "XỈU";
+  } else {
+    // cầu thuận -> chẵn tài, lẻ xỉu
+    const taiCount = parity.filter(p => p === "Chẵn").length;
+    duDoan = taiCount >= 2 ? "TÀI" : "XỈU";
+  }
+
+  const resultDiv = document.getElementById('result');
+  const cauDiv = document.getElementById('cau');
+  resultDiv.innerHTML = duDoan;
+  resultDiv.className = duDoan === "TÀI" ? "tai" : "xiu";
+  cauDiv.innerHTML = `🔁 ${cauType} (${pattern})`;
+}
+
+function mark(correct) {
+  const res = document.getElementById('result').innerText;
+  if (!res) return alert("Chưa có kết quả để đánh dấu!");
+  history.push({ res, correct });
+  updateHistory();
+  resetInputs();
+}
+
+function resetInputs() {
+  document.getElementById('dice1').value = "";
+  document.getElementById('dice2').value = "";
+  document.getElementById('dice3').value = "";
+  document.getElementById('lastNum').value = "";
+  document.getElementById('result').innerText = "";
+  document.getElementById('cau').innerText = "";
+  document.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+}
+
+function resetHistory() {
+  if (confirm("Xóa toàn bộ lịch sử?")) {
+    history = [];
+    updateHistory();
+  }
+}
+
+function updateHistory() {
+  const hDiv = document.getElementById('history');
+  hDiv.innerHTML = "<h3>Lịch sử kết quả:</h3>" + 
+    history.map(h => `<div class='${h.correct ? "correct" : "wrong"}'>
+      ${h.res} - ${h.correct ? "✅ Đúng" : "❌ Sai"}
+    </div>`).join("");
+}
+</script>
+</body>
+</html>

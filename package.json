@@ -1,0 +1,14 @@
+{
+  "name": "sunwin-api",
+  "version": "1.0.0",
+  "description": "API Tài Xỉu Vinh Máy Cày chạy Render",
+  "main": "sunwin.js",
+  "scripts": {
+    "start": "node sunwin.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.8",
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOOL LUCK8 v3 – Siêu Ma Vồ Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap');
+
+  body {
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(-45deg, #000000, #222222, #4b2c00, #ffcc00);
+    background-size: 400% 400%;
+    animation: gradientMove 10s ease infinite;
+    color: #FFD700;
+    text-align: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  h1 {
+    text-shadow: 0 0 20px #FFD700, 0 0 40px #FFA500;
+    font-size: 2.5em;
+    margin-top: 30px;
+  }
+
+  .container {
+    width: 90%;
+    max-width: 600px;
+    margin: 30px auto;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 0 30px #FFD70055;
+  }
+
+  input, select, button {
+    font-family: 'Orbitron', sans-serif;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 1em;
+    margin: 5px;
+    text-align: center;
+  }
+
+  input {
+    width: 80px;
+  }
+
+  button {
+    cursor: pointer;
+    background: #FFD700;
+    color: #000;
+    font-weight: bold;
+    transition: 0.2s;
+    box-shadow: 0 0 10px #FFD700;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px #FFD700, 0 0 40px #FFA500;
+  }
+
+  .result {
+    margin-top: 20px;
+    font-size: 1.4em;
+    transition: all 0.5s ease;
+  }
+
+  .glow {
+    text-shadow: 0 0 10px #FFD700, 0 0 30px #FFA500;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0% { text-shadow: 0 0 10px #FFD700, 0 0 20px #FFA500; }
+    50% { text-shadow: 0 0 20px #FFA500, 0 0 40px #FFD700; }
+    100% { text-shadow: 0 0 10px #FFD700, 0 0 20px #FFA500; }
+  }
+
+  .history {
+    margin-top: 20px;
+    background: rgba(255, 215, 0, 0.1);
+    padding: 10px;
+    border-radius: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    text-align: left;
+  }
+
+  .history-entry {
+    border-bottom: 1px solid #FFD70033;
+    padding: 4px 0;
+  }
+
+  .correct { color: #00FF7F; }
+  .wrong { color: #FF4444; }
+</style>
+</head>
+<body>
+
+<h1>⚡ TOOL LUCK8 v3 – Siêu Ma Vồ ⚡</h1>
+
+<div class="container">
+  <div>
+    🎲 Xúc xắc:
+    <input type="number" id="dice1" placeholder="X1">
+    <input type="number" id="dice2" placeholder="X2">
+    <input type="number" id="dice3" placeholder="X3">
+  </div>
+
+  <div>
+    🔢 Số cuối phiên:
+    <input type="number" id="lastDigit" placeholder="VD: 8">
+  </div>
+
+  <div>
+    🧩 2 phiên gần nhất:
+    <select id="prev1">
+      <option value="">?</option>
+      <option value="T">T</option>
+      <option value="X">X</option>
+    </select>
+    <select id="prev2">
+      <option value="">?</option>
+      <option value="T">T</option>
+      <option value="X">X</option>
+    </select>
+  </div>
+
+  <button id="predictBtn">🔮 Dự đoán</button>
+
+  <div class="result" id="result"></div>
+
+  <div>
+    <button id="correctBtn">✅ Đúng</button>
+    <button id="wrongBtn">❌ Sai</button>
+    <button id="resetHistory">♻️ Reset Lịch Sử</button>
+  </div>
+
+  <div class="history" id="history">
+    <strong>Lịch sử kết quả:</strong><br>
+  </div>
+
+  <div id="stats"></div>
+</div>
+
+<audio id="soundTing" src="https://cdn.pixabay.com/audio/2022/03/15/audio_5f6cbd8d83.mp3"></audio>
+<audio id="soundBoom" src="https://cdn.pixabay.com/audio/2022/03/15/audio_b2b0c693b6.mp3"></audio>
+
+<script>
+let historyData = [];
+
+function getParityResult(sum) {
+  return sum % 2 === 0 ? 'T' : 'X';
+}
+
+function determineCau(prev1, prev2) {
+  if (!prev1 || !prev2) return '?';
+  return (prev1 === prev2) ? 'Thuận' : 'Nghịch';
+}
+
+function predict() {
+  const d1 = parseInt(document.getElementById('dice1').value);
+  const d2 = parseInt(document.getElementById('dice2').value);
+  const d3 = parseInt(document.getElementById('dice3').value);
+  const lastDigit = parseInt(document.getElementById('lastDigit').value);
+  const prev1 = document.getElementById('prev1').value;
+  const prev2 = document.getElementById('prev2').value;
+
+  if (isNaN(d1) || isNaN(d2) || isNaN(d3) || isNaN(lastDigit) || !prev1 || !prev2) {
+    alert("⚠️ Vui lòng nhập đầy đủ thông tin!");
+    return;
+  }
+
+  const sums = [d1 + lastDigit, d2 + lastDigit, d3 + lastDigit];
+  const results = sums.map(getParityResult);
+  const tempResult = results.filter(r => r === 'T').length >= 2 ? 'T' : 'X';
+  const cau = determineCau(prev1, prev2);
+  let final = tempResult;
+
+  if (cau === 'Nghịch') final = (tempResult === 'T') ? 'X' : 'T';
+
+  document.getElementById('soundTing').play();
+
+  const resultDiv = document.getElementById('result');
+  resultDiv.innerHTML = "🌀 Đang tính toán...";
+  resultDiv.classList.remove('glow');
+
+  setTimeout(() => {
+    document.getElementById('soundBoom').play();
+    resultDiv.innerHTML = `
+      ✴️ Tổng từng con: [${sums.join(", ")}]<br>
+      🔹 Tạm: ${tempResult === 'T' ? 'Tài' : 'Xỉu'}<br>
+      🔸 Cầu: ${cau}<br>
+      💥 <b class="glow">Dự đoán: ${final === 'T' ? 'TÀI' : 'XỈU'}</b>
+    `;
+  }, 600);
+
+  return final;
+}
+
+function resetInputs() {
+  ['dice1','dice2','dice3','lastDigit'].forEach(id => document.getElementById(id).value = '');
+  ['prev1','prev2'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('result').innerHTML = '';
+}
+
+function updateHistoryDisplay() {
+  const historyDiv = document.getElementById('history');
+  historyDiv.innerHTML = "<strong>Lịch sử kết quả:</strong><br>";
+
+  let correctCount = 0;
+  historyData.forEach((h, i) => {
+    const colorClass = h.status === 'Đúng' ? 'correct' : 'wrong';
+    if (h.status === 'Đúng') correctCount++;
+    historyDiv.innerHTML += `<div class="history-entry ${colorClass}">#${i+1} → ${h.pred} (${h.status})</div>`;
+  });
+
+  const statsDiv = document.getElementById('stats');
+  const total = historyData.length;
+  const percent = total ? ((correctCount / total) * 100).toFixed(1) : 0;
+  statsDiv.innerHTML = `📊 Đúng: ${correctCount} | Sai: ${total - correctCount} | Chính xác: ${percent}%`;
+}
+
+document.getElementById('predictBtn').addEventListener('click', predict);
+
+document.getElementById('correctBtn').addEventListener('click', () => {
+  const res = document.getElementById('result').innerText;
+  if (!res.includes('Dự đoán')) return;
+  const pred = res.includes('TÀI') ? 'TÀI' : 'XỈU';
+  historyData.push({ pred, status: 'Đúng' });
+  updateHistoryDisplay();
+  resetInputs();
+});
+
+document.getElementById('wrongBtn').addEventListener('click', () => {
+  const res = document.getElementById('result').innerText;
+  if (!res.includes('Dự đoán')) return;
+  const pred = res.includes('TÀI') ? 'TÀI' : 'XỈU';
+  historyData.push({ pred, status: 'Sai' });
+  updateHistoryDisplay();
+  resetInputs();
+});
+
+document.getElementById('resetHistory').addEventListener('click', () => {
+  if (confirm("Xóa toàn bộ lịch sử?")) {
+    historyData = [];
+    updateHistoryDisplay();
+  }
+});
+</script>
+
+</body>
+</html>
